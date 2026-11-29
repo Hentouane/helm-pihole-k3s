@@ -6,4 +6,19 @@ piHoleHostname: pi.ho
 
 timezone: "America/Toronto"
 
-webPassword: "admin"
+image:
+  repository: pihole/pihole
+  # Pinned so ArgoCD's "Synced" state means something. Bump deliberately.
+  tag: "2026.10.1"
+  pullPolicy: IfNotPresent
+
+# Web UI / API password, read from an existing Secret (never stored in this chart).
+#   kubectl -n pihole create secret generic pihole-web --from-literal=password=<PASSWORD>
+# Leave existingSecret empty to let Pi-hole keep the password stored in its PVC.
+webPassword:
+  existingSecret: ""
+  key: password
+
+persistence:
+  # Protect the PVC (pihole config, reclaim policy Delete) from helm uninstall and ArgoCD prune/delete.
+  keep: true

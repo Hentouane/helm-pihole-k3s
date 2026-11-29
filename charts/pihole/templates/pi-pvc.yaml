@@ -3,6 +3,11 @@ kind: PersistentVolumeClaim
 metadata:
   name: {{ .Values.localPathPVCName }}
   namespace: pihole
+  {{- if .Values.persistence.keep }}
+  annotations:
+    helm.sh/resource-policy: keep
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  {{- end }}
 spec:
   accessModes:
     - ReadWriteOnce
