@@ -38,13 +38,18 @@ spec:
       dnsPolicy: ClusterFirst
       containers:
         - name: pihole
-          image: pihole/pihole:latest
-          imagePullPolicy: Always
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
           env:
             - name: TZ
               value: "{{ .Values.timezone }}"
-            - name: WEBPASSWORD
-              value: "{{ .Values.webPassword }}"
+            {{- with .Values.webPassword.existingSecret }}
+            - name: FTLCONF_webserver_api_password
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . }}
+                  key: {{ $.Values.webPassword.key }}
+            {{- end }}
           volumeMounts:
           - name: {{ .Values.localPathPVCName }}
             mountPath: /etc/pihole
